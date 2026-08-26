@@ -72,6 +72,22 @@ else
     echo "[!] WARNING: $BUSYBOX_BIN not found after extraction - tarball layout unexpected?" >&2
 fi
 
+# Ensure critical adbd shell path symlinks and directories exist inside Alpine rootfs
+echo "[*] Setting up Android adbd paths..."
+mkdir -p "$ROOTFS_DIR/system/bin"
+mkdir -p "$ROOTFS_DIR/data"
+ln -sf /bin/busybox "$ROOTFS_DIR/system/bin/sh"
+
+# Copy extracted donor adbd binary if present in project vendor folder
+VENDOR_ADBD="$SCRIPT_DIR/vendor/adbd"
+if [[ -f "$VENDOR_ADBD" ]]; then
+    echo "[*] Copying Android adbd binary into /sbin/..."
+    cp "$VENDOR_ADBD" "$ROOTFS_DIR/sbin/adbd"
+    chmod +x "$ROOTFS_DIR/sbin/adbd"
+else
+    echo "[!] WARNING: $VENDOR_ADBD not found! Place donor 'adbd' at $VENDOR_ADBD to include it." >&2
+fi
+
 # Get the real 'system' partition size from partition_plan.py so this stays
 # consistent with the GPT, same size source used across all scripts.
 SYSTEM_SECTORS=$(cd "$SCRIPT_DIR" && python3 -c "

@@ -60,6 +60,7 @@ DRY_RUN=0
 SKIP_CONFIRM=0
 EDL_DIR=""
 VENV_DIR=""
+DO_RESET=0
 
 for arg in "$@"; do
     case "$arg" in
@@ -69,8 +70,9 @@ for arg in "$@"; do
         --yes|-y)    SKIP_CONFIRM=1 ;;
         --edl-dir=*) EDL_DIR="${arg#*=}" ;;
         --venv=*)    VENV_DIR="${arg#*=}" ;;
+        --reset)     DO_RESET=1 ;;
         --help|-h)
-            echo "Usage: $0 --loader=<path> [--memory=eMMC] [--edl-dir=<path>] [--venv=<path>] [--dry-run] [--yes]"
+            echo "Usage: $0 --loader=<path> [--memory=eMMC] [--edl-dir=<path>] [--venv=<path>] [--dry-run] [--yes] [--reset]"
             exit 0
             ;;
         *)
@@ -247,4 +249,15 @@ done
 
 echo ""
 echo "[+] Done. userdata was NOT flashed (large, not needed to boot-test)."
-echo "[+] Reset the device to attempt boot: (cd \"$EDL_DIR\" && python edl.py reset --resetmode=reset ${EDL_ARGS[*]})"
+
+if [[ "$DO_RESET" -eq 1 ]]; then
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+        echo "[*] --reset given but this is a dry run - not actually resetting."
+    else
+        echo "[*] Resetting device (--resetmode=reset) to attempt normal boot..."
+        run_edl reset --resetmode=reset "${EDL_ARGS[@]}"
+    fi
+else
+    echo "[+] Reset the device to attempt boot: (cd \"$EDL_DIR\" && python edl.py reset --resetmode=reset ${EDL_ARGS[*]})"
+    echo "[+] Or re-run this script with --reset to do it automatically."
+fi

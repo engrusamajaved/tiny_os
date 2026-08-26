@@ -78,7 +78,7 @@ FIXED_PARTITIONS = [
     ("tz",     "tz",     2048,    "tz.mbn"),      # 1MB
     ("aboot",  "aboot",  4096,    "aboot.mbn"),   # 2MB
     ("boot",   "boot",   65536,   "boot.img"),    # 32MB
-    ("system", "system", 1048576, "system.img"),  # 512MB - adjust to your rootfs/system size
+    ("system", "system", 2097152, "system.img"),  # 1024MB - adjust to your rootfs/system size
 ]
 
 
